@@ -1,0 +1,100 @@
+============================================================
+       DOCUMENTACIÓN DE CONEXIONES - PROYECTO FIREBOT
+============================================================
+Fecha: Diciembre 2025
+Microcontrolador: ESP32 (38 Pines)
+Lenguaje: MicroPython
+
+------------------------------------------------------------
+1. MOTORES (DRIVER L298N)
+------------------------------------------------------------
+El driver controla las 4 llantas.
+[ESP32]             [L298N]
+Pin 14      ---->   ENA (Velocidad Motor A - Izquierda)
+Pin 26      ---->   IN1 (Dirección A)
+Pin 27      ---->   IN2 (Dirección A)
+
+Pin 23      ---->   ENB (Velocidad Motor B - Derecha)
+Pin 25      ---->   IN3 (Dirección B)
+Pin 12      ---->   IN4 (Dirección B)
+
+*IMPORTANTE: Unir GND del ESP32 con GND del L298N (Tierra Común).*
+
+------------------------------------------------------------
+2. SISTEMA DE AGUA (RELÉ + BOMBA)
+------------------------------------------------------------
+Controla el disparo de agua.
+
+A) CABLES DELGADOS (Control ESP32 -> Módulo Relé)
+[ESP32]             [Módulo Relé]
+Pin 13      ---->   IN (Señal) - Cable Verde Delgado
+VIN (5V)    ---->   VCC (Energía) - Cable Naranja
+GND         ---->   GND (Tierra) - Cable Morado
+
+B) CABLES GRUESOS (Potencia -> Bomba)
+[Batería 9V]        [Relé Azul]         [Bomba]
+Positivo (+)  ----> Tornillo CENTRO (COM)
+                    Tornillo ABAJO (NO) ----> Cable Rojo Bomba
+Negativo (-)  --------------------------> Cable Negro Bomba
+
+*Nota: El relé actúa como interruptor en el cable rojo.*
+
+------------------------------------------------------------
+3. SENSORES DE FLAMA (KY-026)
+------------------------------------------------------------
+Detectan el fuego. Recuerda ajustar el tornillo azul (potenciómetro).
+[ESP32]             [Sensor Izquierdo]
+Pin 34      ---->   D0 (Salida Digital)
+3.3V        ---->   VCC/Plus
+GND         ---->   GND
+
+[ESP32]             [Sensor Derecho]
+Pin 32      ---->   D0 (Salida Digital)
+3.3V        ---->   VCC/Plus
+GND         ---->   GND
+
+------------------------------------------------------------
+4. SENSOR DE GAS (MQ-2)
+------------------------------------------------------------
+Detecta humo y gas.
+[ESP32]             [Sensor MQ-2]
+Pin 33      ---->   A0 (Salida Analógica)
+VIN (5V)    ---->   VCC (Necesita 5V para calentar bien)
+GND         ---->   GND
+
+------------------------------------------------------------
+5. SENSOR ULTRASÓNICO (HC-SR04)
+------------------------------------------------------------
+Ojos para no chocar.
+[ESP32]             [Sensor HC-SR04]
+Pin 5       ---->   Trig (Disparo)
+Pin 18      ---->   Echo (Rebote)
+VIN (5V)    ---->   VCC
+GND         ---->   GND
+
+*Nota: El pin Echo devuelve 5V. Idealmente usar resistencia, 
+pero el ESP32 suele tolerarlo en pruebas cortas.*
+
+------------------------------------------------------------
+6. BUZZER (ALARMA SONORA)
+------------------------------------------------------------
+[ESP32]             [Buzzer]
+Pin 4       ---->   Pin Positivo (+) / Señal
+GND         ---->   Pin Negativo (-)
+
+============================================================
+RESUMEN DE PINES EN ESP32 (GPIO)
+============================================================
+GPIO 04: Buzzer
+GPIO 05: Trig (Ultrasonico)
+GPIO 12: Motor IN4
+GPIO 13: Relé (Bomba)
+GPIO 14: Motor ENA (Velocidad A)
+GPIO 18: Echo (Ultrasonico)
+GPIO 23: Motor ENB (Velocidad B)
+GPIO 25: Motor IN3
+GPIO 26: Motor IN1
+GPIO 27: Motor IN2
+GPIO 32: Flama Derecha
+GPIO 33: Gas (Analógico)
+GPIO 34: Flama Izquierda

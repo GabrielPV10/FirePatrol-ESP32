@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FireBot Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #fce4ec; /* Fondo rosita suave */
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        /* ENCABEZADO DINÁMICO */
+        header {
+            background-color: #2ecc71; /* Verde por defecto (Seguro) */
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            transition: background-color 0.5s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Tarjetas */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h2 { margin-top: 0; color: #555; font-size: 18px; }
+
+        /* Estilo Gas */
+        .gas-value { font-size: 40px; font-weight: bold; color: #555; }
+        .progress-bar {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #3498db;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        /* Estilo Flama */
+        .flama-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .sensor-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.2; /* Apagado por defecto */
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .icono-fuego { font-size: 50px; }
+        .sensor-label { font-weight: bold; margin-top: 5px; }
+
+        /* Historial (Ocupa todo el ancho) */
+        .full-width { grid-column: span 2; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background-color: #f8f9fa; color: #666; }
+        .alerta-incendio { color: #e74c3c; font-weight: bold; }
+
+        /* Responsive para celular */
+        @media (max-width: 600px) {
+            .container { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="banner-estado">
+        ✅ SISTEMA SEGURO - PATRULLANDO
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2>☁️ Nivel de Gas</h2>
+            <div class="gas-value" id="texto-gas">0.0%</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="barra-gas"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔥 Sensores de Flama</h2>
+            <div class="flama-container">
+                <div id="sensor-izq" class="sensor-box">
+                    <span class="icono-fuego">🔥</span>
+                    <span class="sensor-label">Izquierda</span>
+                </div>
+                
+                <div id="sensor-der" class="sensor-box">
+                    <span class="icono-fuego">🔥</span>
+                    <span class="sensor-label">Derecha</span>
+                </div>
+            </div>
+            <p id="mensaje-fuego" style="margin-top:15px; font-size:14px; color:#888;">Sin detección térmica</p>
+        </div>
+
+        <div class="card full-width">
+            <h2>🕒 Historial de Alertas Recientes (Últimos 5)</h2>
+            <table id="tabla-historial">
+                <thead>
+                    <tr>
+                        <th>Hora (MX)</th>
+                        <th>Evento</th>
+                        <th>Nivel Gas</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla">
+                    {% for evento in historial %}
+                    <tr>
+                        <td>{{ evento.hora }}</td>
+                        <td class="alerta-incendio">{{ evento.tipo }}</td>
+                        <td>{{ evento.gas }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function actualizarDashboard() {
+            // Petición al servidor para obtener datos frescos
+            // NOTA: Asegúrate de tener la ruta '/api/estado' en tu Python
+            fetch('/api/estado') 
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Datos recibidos:", data);
+
+                    const banner = document.getElementById("banner-estado");
+                    const sensorIzq = document.getElementById("sensor-izq");
+                    const sensorDer = document.getElementById("sensor-der");
+                    const msgFuego = document.getElementById("mensaje-fuego");
+
+                    // --- A. ACTUALIZAR GAS ---
+                    document.getElementById("texto-gas").innerText = data.gas + "%";
+                    document.getElementById("barra-gas").style.width = data.gas + "%";
+                    
+                    // Color de la barra de gas
+                    if(data.gas > 60) {
+                        document.getElementById("barra-gas").style.backgroundColor = "#e74c3c"; // Rojo
+                    } else {
+                        document.getElementById("barra-gas").style.backgroundColor = "#3498db"; // Azul
+                    }
+
+                    // --- B. LÓGICA DE FUEGO (Rojo vs Verde) ---
+                    if (data.fuego === true) {
+                        // MODO PELIGRO
+                        banner.style.backgroundColor = "#c0392b"; // Rojo Oscuro
+                        banner.innerText = "⚠️ ¡PELIGRO! FUEGO DETECTADO ⚠️";
+                        
+                        // Encender íconos visualmente (Opacidad 1)
+                        sensorIzq.style.opacity = "1";
+                        sensorIzq.style.transform = "scale(1.2)"; // Hacerlos grandes
+                        sensorDer.style.opacity = "1";
+                        sensorDer.style.transform = "scale(1.2)";
+                        
+                        msgFuego.innerText = "¡SISTEMA DE ATAQUE ACTIVO!";
+                        msgFuego.style.color = "red";
+                        msgFuego.style.fontWeight = "bold";
+
+                    } else {
+                        // MODO SEGURO
+                        banner.style.backgroundColor = "#2ecc71"; // Verde Esmeralda
+                        banner.innerText = "✅ SISTEMA SEGURO - PATRULLANDO";
+                        
+                        // Apagar íconos (Opacidad baja)
+                        sensorIzq.style.opacity = "0.2";
+                        sensorIzq.style.transform = "scale(1)";
+                        sensorDer.style.opacity = "0.2";
+                        sensorDer.style.transform = "scale(1)";
+                        
+                        msgFuego.innerText = "Escaneando área...";
+                        msgFuego.style.color = "#888";
+                        msgFuego.style.fontWeight = "normal";
+                    }
+                })
+                .catch(error => console.error('Error al obtener datos:', error));
+        }
+
+        // Ejecutar cada 1.5 segundos
+        setInterval(actualizarDashboard, 1500);
+        
+        // Ejecutar inmediatamente al cargar
+        actualizarDashboard();
+    </script>
+</body>
+</html>
